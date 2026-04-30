@@ -1,29 +1,39 @@
 import enum
-from datetime import date
-from typing import List
+from datetime import date, timedelta, datetime
+from typing import Annotated, List
 
-from sqlalchemy import Enum, Date, ForeignKey, SmallInteger, String
+from sqlalchemy import func, Enum, Date, ForeignKey, SmallInteger, String
+from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
-class Base(DeclarativeBase):
-    pass
+name_field = Annotated[str, mapped_column(String(32), nullable=False)]
+amout_field = Annotated[int, mapped_column(SmallInteger, default=1)]
 
 
-class UserRole(enum.Enum):
+class Base(AsyncAttrs, DeclarativeBase):
+    __abstract__ = True
+
+
+class UserRole(str, enum.Enum):
     ADMIN = 'admin'
     CHEF = 'chef'
     USER = 'user'
 
 
 class User(Base):
-    __tablename__ = 'user_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(String(32))
-    first_name: Mapped[str] = mapped_column(String(32))
-    last_name: Mapped[str] = mapped_column(String(32))
-    role: Mapped[str] = mapped_column(Enum(UserRole), default=UserRole.USER)
-    orders: Mapped[List['Order'] | None] = relationship(back_populates='user')
+    __tablename__ = 'users'
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    username: Mapped[name_field] = mapped_column(unique=True)
+    first_name: Mapped[name_field]
+    last_name: Mapped[name_field]
+    role: Mapped[UserRole] = mapped_column(default=UserRole.USER)
+    orders: Mapped[List['Order'] | None] = relationship(
+        'Order',
+        back_populates='user',
+        cascade="all, delete-orphan",
+        lazy='joined'
+    )
 
     def __repr__(self):
         return f'Сотрудник {self.last_name} {self.first_name}. \
@@ -31,16 +41,19 @@ class User(Base):
 
 
 class Order(Base):
-    __tablename__ = 'order_table'
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(ForeignKey('user_table.id'))
-    user: Mapped['User'] = relationship(back_populates='order')
-    lunch_amount: Mapped[int] = mapped_column(SmallInteger)
-    dinner_amount: Mapped[int] = mapped_column(SmallInteger)
-    order_date: Mapped[date] = mapped_column(Date)
+    __tablename__ = 'orders'
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey('users.id'))
+    user: Mapped['User'] = relationship('User', back_populates='orders')
+    lunch_amount: Mapped[amout_field]
+    dinner_amount: Mapped[amout_field]
+    order_date: Mapped[date] = mapped_column(
+        default=(datetime.now() + timedelta(days=1)).date(),
+        server_default=func.now()
+    )
 
     def __repr__(self):
-        return f'Заказ на {self.order_date} \
-        на имя {self.user.last_name} {self.user.first_name} - \
-        кол-во обедов: {self.lunch_amount}, \
-        кол-во ужинов: {self.dinner_amount}'
+        return (f'Заказ на {self.order_date} '
+        f'на имя {self.user.last_name} {self.user.first_name} - '
+        f'кол-во обедов: {self.lunch_amount}, '
+        f'кол-во ужинов: {self.dinner_amount}')

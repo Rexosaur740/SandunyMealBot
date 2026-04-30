@@ -1,22 +1,22 @@
 # db/database.py
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.orm import sessionmaker
+import sys
+from pathlib import Path
+
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
 from config import settings
 
-# Создаем асинхронный движок
+DATABASE_URL = settings.get_db_url()
+
 engine = create_async_engine(
-    settings.DATABASE_URL,
-    echo=True,  # Будет выводить SQL-запросы в консоль (полезно для отладки)
+    DATABASE_URL,
+    echo=True,
 )
 
-# Фабрика сессий
-AsyncSessionLocal = sessionmaker(
-    engine,
-    class_=AsyncSession,
-    expire_on_commit=False
-)
+async_session_maker = async_sessionmaker(engine, expire_on_commit=False)
 
 # Функция для получения сессии (понадобится в хэндлерах)
 async def get_db():
-    async with AsyncSessionLocal() as session:
+    async with async_session_maker as session:
         yield session

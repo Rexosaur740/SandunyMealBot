@@ -1,16 +1,15 @@
 import logging
+import sys
+from pathlib import Path
 
-from telegram import ForceReply, Update
+from telegram import Update
 from telegram.ext import (
     Application,
     CommandHandler,
     ContextTypes,
-    MessageHandler,
-    filters
 )
 
-from config import settings
-
+from handlers import start
 
 # Enable logging
 logging.basicConfig(
@@ -26,13 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Define a few command handlers. These usually take the two arguments update 
 # and context
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a message when the command /start is issued."""
-    user = update.effective_user
-    await update.message.reply_html(
-        rf'Hi {user.mention_html()}!',
-        reply_markup=ForceReply(selective=True),
-    )
+
 
 
 async def help_command(
@@ -54,20 +47,13 @@ def main() -> None:
     application = Application.builder().token(token=settings.BOT_TOKEN).build()
 
     # on different commands - answer in Telegram
-    application.add_handler(CommandHandler('start', start))
-    application.add_handler(CommandHandler('help', help_command))
-
-    # on non command i.e message - echo the message on Telegram
-    application.add_handler(
-        MessageHandler(
-            filters.TEXT & ~filters.COMMAND,
-            echo
-        )
-    )
+    application.add_handler(CommandHandler('start', start.start))
 
     # Run the bot until the user presses Ctrl-C
     application.run_polling(allowed_updates=Update.ALL_TYPES)
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from config import settings
     main()
