@@ -2,7 +2,7 @@ import enum
 from datetime import date, timedelta, datetime
 from typing import Annotated, List
 
-from sqlalchemy import func, Enum, Date, ForeignKey, SmallInteger, String
+from sqlalchemy import BigInteger, func, ForeignKey, SmallInteger, String
 from sqlalchemy.ext.asyncio import AsyncAttrs
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -24,6 +24,7 @@ class UserRole(str, enum.Enum):
 class User(Base):
     __tablename__ = 'users'
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    telegram_id: Mapped[int] = mapped_column(BigInteger, unique=True)
     username: Mapped[name_field] = mapped_column(unique=True)
     first_name: Mapped[name_field]
     last_name: Mapped[name_field]
@@ -49,6 +50,10 @@ class Order(Base):
     dinner_amount: Mapped[amout_field]
     order_date: Mapped[date] = mapped_column(
         default=(datetime.now() + timedelta(days=1)).date(),
+        server_default=func.now()
+    )
+    posted_at: Mapped[date] = mapped_column(
+        default=datetime.now(),
         server_default=func.now()
     )
 

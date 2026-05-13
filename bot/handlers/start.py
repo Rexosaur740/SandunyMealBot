@@ -1,5 +1,3 @@
-import re
-
 from telegram import ForceReply, Update
 from telegram.ext import (
     Application,
@@ -9,9 +7,15 @@ from telegram.ext import (
     filters
 )
 
-
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Send a message when the command /start is issued."""
+    """
+    Команда для запуска бота у пользователя.
+    Если пользователь не зарегистрирован, то бот запросит фамилию и имя.
+    Если такой пользователь уже существует, то поприветствует его
+    """
     user = update.effective_user
-    nickname = re.match(r'^@(?P<nickname>\w+)$', user.name).group('nickname')
-    await update.message.reply_html(f'Hi {nickname}!')
+    if True:
+        await update.message.reply_text('Введите фамилию и имя')
+    else:
+        await update.message.reply_text('С возвращением, пользователь')
+    
