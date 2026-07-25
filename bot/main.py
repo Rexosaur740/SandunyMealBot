@@ -1,10 +1,11 @@
+import enum
 import logging
 import sys
 from pathlib import Path
 
 from telegram import Update
 from telegram.ext import (
-    Application,
+    ApplicationBuilder,
     CallbackContext,
     CommandHandler,
     ConversationHandler,
@@ -17,18 +18,13 @@ from sqlalchemy import select
 from db.database import async_session_maker
 from db.models import User
 
-# Enable logging
 logging.basicConfig(
     format="%(asctime)s | %(name)s | %(levelname)s - %(message)s",
     level=logging.INFO
 )
-# set higher logging level for httpx to avoid all GET and POST requests being
-# logged
 logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
-
-ANON, USER = range(2)
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -71,8 +67,8 @@ async def register_user(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
 def main() -> None:
     """Start the bot."""
-    # Create the Application and pass it your bot's token.
-    application = Application.builder().token(token=settings.BOT_TOKEN).build()
+    application = ApplicationBuilder().token(token=settings.BOT_TOKEN).build()
+    application.proxy(proxy=settings.get_proxy())
 
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler('start', start),],
