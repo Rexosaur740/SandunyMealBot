@@ -1,6 +1,7 @@
-/venv
+venv/
 *.env
 *.code-workspace
 .mypy_cache
 docker*
 pgdata/
+*/__pycache__/
