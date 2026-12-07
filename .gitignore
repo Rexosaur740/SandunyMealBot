@@ -4,4 +4,4 @@ venv/
 .mypy_cache
 docker*
 pgdata/
-*/__pycache__/
+*__pycache__/
