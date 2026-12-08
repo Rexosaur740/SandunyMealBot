@@ -1,6 +1,7 @@
 from telegram import InlineKeyboardMarkup, Update
 from telegram.ext import CallbackQueryHandler
 
+from core.constants import WAITING_MESSAGE
 from core.dependencies import CustomContext
 from handlers import HandlersRouter
 from services.keyboard import get_keyboard_for_current_user
@@ -10,6 +11,11 @@ async def waiting_user_input(
     update: Update,
     context: CustomContext
 ) -> int:
+    if start_msg_id := context.chat_data.get('start_msg_id'):
+        update.effective_chat.delete_message(
+            message_id=start_msg_id
+        )
+
     query = update.callback_query
     await query.answer()
 
@@ -20,7 +26,7 @@ async def waiting_user_input(
     )
 
     await query.edit_message_text(
-        'Выберите опцию',
+        WAITING_MESSAGE,
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
     return HandlersRouter.USER_ROUTES

@@ -4,9 +4,13 @@ from zoneinfo import ZoneInfo
 
 from telegram import InlineKeyboardButton
 
+import core.constants as const
 from core.dependencies import CustomContext
 from crud.user import users_crud
 from db.models.user import UserRole
+
+ROLE_CALLBACK = 'choose_role:{text}'
+CHANGE_USER_BUTTON = 'Выбрать другого пользователя'
 
 
 async def get_keyboard_for_current_user(
@@ -104,5 +108,29 @@ def get_keyboard_with_dates(
             )
         ]
     )
+
+    return keyboard
+
+
+def get_keyboard_with_roles() -> list[list[InlineKeyboardButton | None]]:
+    role_buttons = [
+        InlineKeyboardButton(
+            text=const.ROLES_TRANSCRIPTION[role],
+            callback_data=ROLE_CALLBACK.format(text=str(role)),
+            style='primary'
+        ) for role in list(UserRole)
+    ]
+    continue_button = [InlineKeyboardButton(
+        text=const.CONTINUE_MESSAGE,
+        callback_data=const.WAITING_CALLBACK,
+        style='primary'
+    ),]
+    change_user_button = [InlineKeyboardButton(
+        text=CHANGE_USER_BUTTON,
+        callback_data=ROLE_CALLBACK.format(text=const.CHANGE_USER_CALLBACK),
+        style='primary'
+    ),]
+
+    keyboard = [role_buttons, change_user_button, continue_button]
 
     return keyboard

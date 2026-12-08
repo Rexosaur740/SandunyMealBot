@@ -18,16 +18,22 @@ async def register_user(
     context: CustomContext
 ) -> HandlersRouter:
     telegram_user: TelegramUser = update.effective_user
+    name_msg = update.effective_message
 
     try:
         pattern = FULLNAME_PATTERN
         message = update.message
         match = re.search(pattern=pattern, string=message.text)
         if not match:
-            await update.message.reply_text(
+            reg_msg = await update.message.reply_text(
                 'Введите корректные имя и фамилию на русском языке',
                 reply_markup=ForceReply()
             )
+            await update.effective_chat.delete_messages(
+                message_ids=[context.user_data['reg_msg_id'], name_msg.id]
+            )
+            context.user_data['reg_msg_id'] = reg_msg.id
+
             return HandlersRouter.USER_REG
         last_name, first_name = match.groups()
 
@@ -58,8 +64,8 @@ async def register_user(
             f'Добро пожаловать, {first_name}! Выберите опцию',
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
-        await update.effective_chat.delete_message(
-            message_id=message.message_id
+        await update.effective_chat.delete_messages(
+            message_ids=[message.message_id, context.user_data['reg_msg_id']]
         )
 
         return HandlersRouter.USER_ROUTES

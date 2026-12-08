@@ -78,7 +78,8 @@ async def check_order_date(
         date = order_date.strftime('%d.%m')
         msg = (
             f'На дату {date} вы уже сделали заявку: \n'
-            f'Обед: {lunch_amount}\nУжин: {dinner_amount}'
+            f'Обед: {str(lunch_amount) + " пор." if lunch_amount else "-"}\n'
+            f'Ужин: {str(dinner_amount) + " пор." if dinner_amount else "-"}'
         )
         keyboard = [[
             InlineKeyboardButton(

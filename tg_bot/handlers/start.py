@@ -14,19 +14,16 @@ async def start(
     context: CustomContext
 ) -> HandlersRouter:
     user = update.effective_user
-    logging.info(update.message.text)
+    context.chat_data['start_msg_id'] = update.effective_message.id
 
     async with context.session_maker() as session:
         db_user = await users_crud.get_by_tg_id(user.id, session=session)
-        first_name = db_user.first_name
-        last_name = db_user.last_name
-        user_id = db_user.id
+        if db_user:
+            first_name = db_user.first_name
+            last_name = db_user.last_name
+            user_id = db_user.id
 
     if db_user is not None:
-        await update.effective_chat.delete_message(
-            message_id=update.effective_message.message_id
-        )
-
         context.user_data['user_id'] = user_id
         keyboard = await get_keyboard_for_current_user(
             user_id=user_id,
@@ -42,12 +39,18 @@ async def start(
             reply_markup=InlineKeyboardMarkup(keyboard)
         )
 
+        if start_msg_id := context.chat_data.get('start_msg_id'):
+            await update.effective_chat.delete_message(
+                message_id=start_msg_id
+            )
+
         return HandlersRouter.USER_ROUTES
 
-    await update.message.reply_text(
+    reg_msg = await update.message.reply_text(
             text='Необходимо зарегистрироваться. Укажите свои Фамилию и Имя',
             reply_markup=ForceReply()
         )
+    context.user_data['reg_msg_id'] = reg_msg.id
     return HandlersRouter.USER_REG
 
 start_handler = CommandHandler('start', start)

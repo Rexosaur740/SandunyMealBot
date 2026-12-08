@@ -5,3 +5,4 @@ venv/
 docker*
 pgdata/
 *__pycache__/
+*.db
