@@ -7,10 +7,14 @@ from telegram.ext import MessageHandler
 
 from core.dependencies import CustomContext
 from crud.user import users_crud
+from db.models.user import UserRole
 from handlers import HandlersRouter
 from services.keyboard import get_keyboard_for_current_user
 
 FULLNAME_PATTERN = r'^(?P<last_name>[А-Я][а-яё]+) (?P<first_name>[А-Я][а-я]+)'
+MISMATCH_NAME_ERROR_MESSAGE = (
+    'Введите корректные фамилию и имя на русском языке.'
+)
 
 
 async def register_user(
@@ -26,7 +30,7 @@ async def register_user(
         match = re.search(pattern=pattern, string=message.text)
         if not match:
             reg_msg = await update.message.reply_text(
-                'Введите корректные имя и фамилию на русском языке',
+                text=MISMATCH_NAME_ERROR_MESSAGE,
                 reply_markup=ForceReply()
             )
             await update.effective_chat.delete_messages(
@@ -44,7 +48,13 @@ async def register_user(
             'last_name': last_name.capitalize()
         }
 
+        if context.bot_data.get('is_first_launch'):
+            user_data.update({'role': UserRole.ADMIN})
+            context.bot_data['is_first_launch'] = False
+
+        logging.info(user_data)
         async with context.session_maker() as session:
+
             db_user = await users_crud.create(
                 data_in=user_data,
                 session=session

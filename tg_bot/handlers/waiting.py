@@ -12,9 +12,10 @@ async def waiting_user_input(
     context: CustomContext
 ) -> int:
     if start_msg_id := context.chat_data.get('start_msg_id'):
-        update.effective_chat.delete_message(
+        await update.effective_chat.delete_message(
             message_id=start_msg_id
         )
+        context.chat_data.pop('start_msg_id')
 
     query = update.callback_query
     await query.answer()

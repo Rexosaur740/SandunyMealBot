@@ -16,7 +16,7 @@ class CRUDBase[ModelT: Base]:
         return await self.get(session=session, statement=statement)
 
     async def get_multi(self, session: AsyncSession, statement: Select):
-        return (await session.execute(statement)).scalars().all()
+        return (await session.execute(statement)).scalars().unique().all()
 
     async def create(self, data_in: dict, session: AsyncSession) -> ModelT:
         db_obj = self.model(**data_in)

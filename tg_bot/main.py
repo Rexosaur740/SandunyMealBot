@@ -6,6 +6,7 @@ from core import settings
 from core.dependencies import custom_context_types
 from db.database import async_session_maker
 from handlers.routes_handler import main_conv_handler
+from services.utils import init_first_user_as_admin
 
 
 logging.basicConfig(
@@ -18,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 bot = ApplicationBuilder().token(settings.BOT_TOKEN).context_types(
     context_types=custom_context_types
-).build()
+).post_init(init_first_user_as_admin).build()
 
 
 def main():
