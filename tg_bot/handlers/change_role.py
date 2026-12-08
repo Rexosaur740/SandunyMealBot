@@ -169,6 +169,7 @@ async def choose_user(
             ]
         )
         context.chat_data['init_msg_id'] = new_init_msg.id
+        context.chat_data.pop('target_user_id')
 
         return HandlersRouter.CHANGE_ROLE
 
@@ -251,14 +252,15 @@ async def wrong_input(
 ) -> HandlersRouter:
     user_input = update.effective_message
 
-    await update.effective_chat.delete_messages(
-        message_ids=[user_input.id, context.chat_data.get('init_msg_id')]
-    )
-
     new_init_msg = await update.effective_chat.send_message(
         text=CHOOSE_USER_MESSAGE,
         parse_mode=ParseMode.MARKDOWN_V2
     )
+
+    await update.effective_chat.delete_messages(
+        message_ids=[user_input.id, context.chat_data.get('init_msg_id')]
+    )
+
     context.chat_data['init_msg_id'] = new_init_msg.id
 
     return HandlersRouter.CHANGE_ROLE
