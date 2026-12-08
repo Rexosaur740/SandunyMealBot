@@ -35,8 +35,15 @@ class Order(Base):
     )
 
     def __repr__(self):
+        _lunch_repr = (
+            str(self.lunch_amount) + ' пор\\.' if self.lunch_amount else '\\-'
+        )
+        _dinner_repr = (
+            str(self.dinner_amount) + ' пор\\.'
+            if self.dinner_amount else '\\-'
+        )
         return (
-            f'*{self.order_date.strftime('%d\\.%m')}* \\- ' +
-            f'Обед: {self.lunch_amount} пор\\., ' +
-            f'Ужин: {self.dinner_amount} пор\\.\n'
+            f'*{self.order_date.strftime('%d\\.%m')}* \\- '
+            f'Обед: {_lunch_repr}, '
+            f'Ужин: {_dinner_repr}\n'
         )

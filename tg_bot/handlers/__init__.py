@@ -6,3 +6,4 @@ class HandlersRouter(Enum):
     USER_REG = 1
     USER_ROUTES = 2
     CHANGE_ROLE = 3
+    CHOOSE_ROLE = 4
