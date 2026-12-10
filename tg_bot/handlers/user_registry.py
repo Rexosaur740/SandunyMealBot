@@ -5,9 +5,9 @@ from telegram import ForceReply, InlineKeyboardMarkup, Update
 from telegram import User as TelegramUser
 from telegram.ext import MessageHandler
 
+from core.constants import UserRole
 from core.dependencies import CustomContext
 from crud.user import users_crud
-from db.models.user import UserRole
 from handlers import HandlersRouter
 from services.keyboard import get_keyboard_for_current_user
 

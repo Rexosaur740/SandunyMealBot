@@ -1,4 +1,13 @@
-from db.models.user import UserRole
+from enum import StrEnum
+
+
+class UserRole(StrEnum):
+    ADMIN = 'admin'
+    CHEF = 'chef'
+    USER = 'user'
+
+
+USER_ENUM_DEFAULT_LENGTH = 16
 
 DATE_STR_FORMAT = '%d.%m'
 ROLES_TRANSCRIPTION = {

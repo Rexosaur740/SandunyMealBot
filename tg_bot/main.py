@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 bot = ApplicationBuilder().token(settings.BOT_TOKEN).context_types(
     context_types=custom_context_types
-).post_init(init_first_user_as_admin).build()
+).post_init(init_first_user_as_admin).proxy(settings.get_proxy_url()).build()
 
 
 def main():

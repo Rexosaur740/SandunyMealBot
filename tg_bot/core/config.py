@@ -2,22 +2,41 @@ import os
 
 from dotenv import load_dotenv
 
+POSTGRES_URL = (
+    'postgresql+asyncpg://{postgres_user}:{postgres_password}@'
+    '{postgres_server}:{postgres_port}/{postgres_db}'
+)
+PROXY_URL = 'socks5://{proxy_host}:{proxy_port}'
+
 load_dotenv()
 
 
 class Settings:
     BOT_TOKEN = os.getenv('BOT_TOKEN')
 
-    DB_HOST = os.getenv('DB_HOST')
-    DB_USER = os.getenv('DB_USER')
-    DB_PASSWORD = os.getenv('DB_PASSWORD')
-    DB_PORT = os.getenv('DB_PORT')
-    DB_NAME = os.getenv('DB_NAME')
+    POSTGRES_SERVER = os.getenv('POSTGRES_SERVER')
+    POSTGRES_USER = os.getenv('POSTGRES_USER')
+    POSTGRES_PASSWORD = os.getenv('POSTGRES_PASSWORD')
+    POSTGRES_PORT = os.getenv('POSTGRES_PORT')
+    POSTGRES_DB = os.getenv('POSTGRES_DB')
+
+    PROXY_HOST = os.getenv('PROXY_HOST')
+    PROXY_PORT = os.getenv('PROXY_PORT')
+
+    def get_proxy_url(self) -> str:
+        return PROXY_URL.format(
+            proxy_host=self.PROXY_HOST,
+            proxy_port=self.PROXY_PORT
+        )
 
     def get_db_url(self) -> str:
-        return 'sqlite+aiosqlite:///../sqlite.db'
-        # return (f'postgresql+asyncpg://{self.DB_USER}:{self.DB_PASSWORD}@'
-        #         f'{self.DB_HOST}:{self.DB_PORT}/{self.DB_NAME}')
+        return POSTGRES_URL.format(
+            postgres_user=self.POSTGRES_USER,
+            postgres_password=self.POSTGRES_PASSWORD,
+            postgres_server=self.POSTGRES_SERVER,
+            postgres_port=self.POSTGRES_PORT,
+            postgres_db=self.POSTGRES_DB
+        )
 
 
 settings = Settings()

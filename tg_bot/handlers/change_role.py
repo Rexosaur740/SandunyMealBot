@@ -9,11 +9,11 @@ from core.constants import (
     CHANGE_USER_CALLBACK,
     CHOOSE_ROLE_CALLBACK,
     ROLES_TRANSCRIPTION,
-    WAITING_MESSAGE
+    WAITING_MESSAGE,
+    UserRole
 )
 from core.dependencies import CustomContext
 from crud.user import users_crud
-from db.models.user import UserRole
 from handlers import HandlersRouter
 from services.keyboard import (
     get_keyboard_for_current_user,

@@ -2,7 +2,8 @@ venv/
 *.env
 *.code-workspace
 .mypy_cache
-docker*
+docker-compose.production.yml
 pgdata/
 *__pycache__/
 *.db
+.vscode/

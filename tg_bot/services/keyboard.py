@@ -7,7 +7,6 @@ from telegram import InlineKeyboardButton
 import core.constants as const
 from core.dependencies import CustomContext
 from crud.user import users_crud
-from db.models.user import UserRole
 
 ROLE_CALLBACK = 'choose_role:{text}'
 CHANGE_USER_BUTTON = 'Выбрать другого пользователя'
@@ -37,7 +36,7 @@ async def get_keyboard_for_current_user(
         ],
     ]
 
-    if user_role == UserRole.CHEF:
+    if user_role == const.UserRole.CHEF:
         keyboard.append([
             InlineKeyboardButton(
                 'Показать заявки на день',
@@ -45,7 +44,7 @@ async def get_keyboard_for_current_user(
             )
         ])
 
-    if user_role == UserRole.ADMIN:
+    if user_role == const.UserRole.ADMIN:
         keyboard.append(
             [
                 InlineKeyboardButton(
@@ -118,7 +117,7 @@ def get_keyboard_with_roles() -> list[list[InlineKeyboardButton | None]]:
             text=const.ROLES_TRANSCRIPTION[role],
             callback_data=ROLE_CALLBACK.format(text=str(role)),
             style='primary'
-        ) for role in list(UserRole)
+        ) for role in list(const.UserRole)
     ]
     continue_button = [InlineKeyboardButton(
         text=const.CONTINUE_MESSAGE,
