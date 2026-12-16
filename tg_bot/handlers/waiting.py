@@ -5,12 +5,14 @@ from core.constants import WAITING_MESSAGE
 from core.dependencies import CustomContext
 from handlers import HandlersRouter
 from services.keyboard import get_keyboard_for_current_user
+from services.utils import clear_attachments
 
 
 async def waiting_user_input(
     update: Update,
     context: CustomContext
 ) -> int:
+    await clear_attachments(context=context, update=update)
     if start_msg_id := context.chat_data.get('start_msg_id'):
         await update.effective_chat.delete_message(
             message_id=start_msg_id
