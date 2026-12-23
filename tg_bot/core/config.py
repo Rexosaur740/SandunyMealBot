@@ -1,4 +1,5 @@
 import os
+from typing import Literal
 
 from dotenv import load_dotenv
 
@@ -22,6 +23,19 @@ class Settings:
 
     PROXY_HOST = os.getenv('PROXY_HOST')
     PROXY_PORT = os.getenv('PROXY_PORT')
+
+    log_level: Literal[
+        'DEBUG',
+        'INFO',
+        'WARNING',
+        'ERROR',
+        'CRITICAL'
+    ] = os.getenv('LOG_LEVEL', 'INFO')
+    # log_dir: Path = BASE_DIR / '.logs'
+    # log_max_bytes: int = Field(default=5 * 1024 * 1024, gt=0)
+    # log_backup_count: int = Field(default=5, ge=0)
+
+    LOCAL_TIMEZONE = os.getenv('LOCAL_TIMEZONE', 'Asia/Novosibirsk')
 
     def get_proxy_url(self) -> str:
         return PROXY_URL.format(
